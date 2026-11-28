@@ -634,6 +634,8 @@
   function closeMobileSidebar() {
     $("#sidebar").classList.remove("mobile-open");
     $("#mobile-scrim").classList.remove("visible");
+    $("#open-sidebar").setAttribute("aria-expanded", "false");
+    if ($("#sidebar").contains(document.activeElement)) $("#open-sidebar").focus();
   }
 
   function addCategory() {
@@ -773,6 +775,8 @@
     $("#open-sidebar").addEventListener("click", () => {
       $("#sidebar").classList.add("mobile-open");
       $("#mobile-scrim").classList.add("visible");
+      $("#open-sidebar").setAttribute("aria-expanded", "true");
+      $("#close-sidebar").focus();
     });
     $("#close-sidebar").addEventListener("click", closeMobileSidebar);
     $("#mobile-scrim").addEventListener("click", closeMobileSidebar);
@@ -795,6 +799,10 @@
     });
     $("#theme-toggle").addEventListener("keydown", event => { if (event.key === "Enter") event.currentTarget.click(); });
     document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && $("#sidebar").classList.contains("mobile-open")) {
+        closeMobileSidebar();
+        return;
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         els.search.focus();
