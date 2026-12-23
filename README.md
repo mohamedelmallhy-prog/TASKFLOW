@@ -2,6 +2,8 @@
 ````markdown
 # 🚀 TASKFLOW — Smart Task Management Dashboard
 
+![TASKFLOW dashboard](./og.png)
+
 A modern and interactive task management application built with HTML5, CSS3, and JavaScript.
 
 TASKFLOW helps users organize their daily tasks, manage priorities, track progress, and improve productivity through a clean, responsive, and intuitive dashboard.
@@ -52,6 +54,17 @@ TASKFLOW helps users organize their daily tasks, manage priorities, track progre
 - Import and export task data in JSON format.
 
 ---
+
+## 🧰 Tech Stack
+
+| Area | Technology |
+|---|---|
+| Structure | HTML5 |
+| Styling | CSS3, responsive layouts |
+| Behavior | JavaScript (ES Modules-free ES6+) |
+| Data | Browser LocalStorage |
+| Interactions | DOM APIs, Drag and Drop API |
+| Deployment | GitHub Pages |
 
 ## 🛠️ Technologies Used
 

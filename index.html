@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#f5f6fa">
     <meta name="description" content="A thoughtful workspace for planning, prioritizing, and finishing your work.">
     <title>TaskFlow — Work, in focus</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta property="og:title" content="TaskFlow — Work, in focus">
+    <meta property="og:description" content="A focused workspace for planning, prioritizing and finishing your work.">
+    <meta property="og:image" content="https://mohamedelmallhy-prog.github.io/TASKFLOW/og.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -42,8 +47,8 @@
         <div class="sidebar-bottom">
           <button class="nav-link settings-link" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
           <div class="profile">
-            <span class="avatar">A</span>
-            <span class="profile-copy"><strong>Alex Morgan</strong><small>Personal workspace</small></span>
+            <span class="avatar" id="profile-avatar">M</span>
+            <span class="profile-copy"><strong id="profile-name">Mohamed</strong><small>Personal workspace</small></span>
             <span class="profile-more">•••</span>
           </div>
         </div>
@@ -106,6 +111,9 @@
               </div>
               <label class="sort-wrap"><span>Sort by</span><select id="sort-select"><option value="due">Due date</option><option value="priority">Priority</option><option value="created">Date created</option><option value="alphabetical">Alphabetical</option></select></label>
             </div>
+            <div class="task-list-header" aria-hidden="true">
+              <span></span><span>Task</span><span>Status</span><span>Priority</span><span>Category</span><span>Due date</span><span>Actions</span>
+            </div>
             <div id="task-list" class="task-list" aria-live="polite"></div>
             <div id="kanban-board" class="kanban-board" hidden></div>
           </section>
@@ -117,6 +125,7 @@
             <article class="panel settings-card">
               <div class="settings-section"><div class="settings-title"><span class="settings-symbol">◐</span><div><h2>Appearance</h2><p>Choose how TaskFlow looks on this device.</p></div></div><div class="setting-control"><label for="settings-theme">Theme</label><select id="settings-theme"><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
               <div class="settings-section"><div class="settings-title"><span class="settings-symbol">▤</span><div><h2>Task preferences</h2><p>Set your preferred way to view your work.</p></div></div><div class="setting-control"><label for="settings-view">Default task view</label><select id="settings-view"><option value="list">List view</option><option value="board">Board view</option></select></div></div>
+              <div class="settings-section"><div class="settings-title"><span class="settings-symbol">●</span><div><h2>Profile</h2><p>Choose the name shown across TaskFlow.</p></div></div><div class="setting-control name-setting"><label for="settings-name">Name</label><input id="settings-name" type="text" maxlength="60" autocomplete="name"></div></div>
             </article>
             <article class="panel settings-card data-card">
               <div class="settings-section"><div class="settings-title"><span class="settings-symbol">◈</span><div><h2>Your data</h2><p>Your tasks are stored securely in this browser.</p></div></div><div class="data-summary"><span><strong id="settings-task-count">0</strong> tasks</span><span><strong id="settings-category-count">0</strong> categories</span></div>

@@ -5,6 +5,7 @@
   const THEME_KEY = "taskflow.theme";
   const VIEW_KEY = "taskflow.view";
   const CATEGORIES_KEY = "taskflow.categories";
+  const NAME_KEY = "taskflow.name";
   const STATUSES = ["To Do", "In Progress", "Completed"];
   const PRIORITIES = ["Low", "Medium", "High"];
   const DEFAULT_CATEGORIES = ["Work", "Personal", "Study", "Programming", "Health"];
@@ -37,6 +38,8 @@
   let customCategories = loadCustomCategories();
   let draggedTaskId = null;
   let detailsTaskId = null;
+  let lastDeleted = null;
+  let undoTimer = null;
 
   function localStorageValue(key) {
     try { return window.localStorage.getItem(key); }
@@ -560,9 +563,11 @@
   }
 
   function confirmDelete(task) {
-    if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
+    const index = tasks.findIndex(item => item.id === task.id);
+    if (index < 0) return;
     if (!deleteTask(task.id)) return;
-    showToast("Task deleted successfully.");
+    lastDeleted = { task: { ...task }, index };
+    showUndoToast("Task deleted.", () => undoDelete());
     renderAll();
   }
 
@@ -598,6 +603,51 @@
     toast.textContent = message;
     els.toastRegion.append(toast);
     window.setTimeout(() => toast.remove(), 3400);
+  }
+
+  function showUndoToast(message, undo) {
+    if (undoTimer) window.clearTimeout(undoTimer);
+    els.toastRegion.querySelectorAll(".undo-toast").forEach(toast => toast.remove());
+    const toast = document.createElement("div");
+    toast.className = "toast undo-toast";
+    toast.setAttribute("role", "status");
+    const text = document.createElement("span");
+    text.textContent = message;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Undo";
+    button.addEventListener("click", () => {
+      undo();
+      toast.remove();
+      if (undoTimer) window.clearTimeout(undoTimer);
+    });
+    toast.append(text, button);
+    els.toastRegion.append(toast);
+    undoTimer = window.setTimeout(() => {
+      toast.remove();
+      lastDeleted = null;
+    }, 5000);
+  }
+
+  function undoDelete() {
+    if (!lastDeleted) return;
+    tasks.splice(Math.min(lastDeleted.index, tasks.length), 0, lastDeleted.task);
+    if (!saveTasks()) {
+      tasks = tasks.filter(task => task.id !== lastDeleted.task.id);
+      showToast("The task could not be restored.", true);
+      lastDeleted = null;
+      return;
+    }
+    lastDeleted = null;
+    showToast("Task restored.");
+    renderAll();
+  }
+
+  function updateProfile() {
+    const name = (localStorageValue(NAME_KEY) || "Mohamed").trim() || "Mohamed";
+    $("#profile-name").textContent = name;
+    $("#profile-avatar").textContent = Array.from(name)[0].toUpperCase();
+    $("#greeting").firstChild.textContent = `Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, ${name} `;
   }
 
   function setTheme(theme, persist = true) {
@@ -761,6 +811,17 @@
       catch (error) { console.error("Unable to save task view preference.", error); showToast("View preference could not be saved.", true); }
       renderTaskWorkspace();
     });
+    $("#settings-name").addEventListener("input", event => {
+      const name = event.target.value.trim();
+      if (!name) return;
+      try {
+        localStorage.setItem(NAME_KEY, name);
+        updateProfile();
+      } catch (error) {
+        console.error("Unable to save profile name.", error);
+        showToast("Profile name could not be saved.", true);
+      }
+    });
     $("#export-tasks").addEventListener("click", exportTasks);
     $("#import-trigger").addEventListener("click", () => $("#import-file").click());
     $("#import-file").addEventListener("change", event => importTasks(event.target.files[0]));
@@ -873,8 +934,9 @@
       $("#collapse-sidebar").textContent = "›";
     }
     $("#current-date").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date()).toUpperCase();
-    const hour = new Date().getHours();
-    $("#greeting").firstChild.textContent = `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, Alex `;
+    const savedName = (localStorageValue(NAME_KEY) || "Mohamed").trim() || "Mohamed";
+    $("#settings-name").value = savedName;
+    updateProfile();
     bindEvents();
     renderAll();
   }
