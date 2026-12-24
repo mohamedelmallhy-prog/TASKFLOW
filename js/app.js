@@ -6,6 +6,7 @@
   const VIEW_KEY = "taskflow.view";
   const CATEGORIES_KEY = "taskflow.categories";
   const NAME_KEY = "taskflow.name";
+  const ACCENT_KEY = "taskflow.accent";
   const STATUSES = ["To Do", "In Progress", "Completed"];
   const PRIORITIES = ["Low", "Medium", "High"];
   const DEFAULT_CATEGORIES = ["Work", "Personal", "Study", "Programming", "Health"];
@@ -660,6 +661,14 @@
     }
   }
 
+  function setAccent(accent, persist = true) {
+    document.body.dataset.accent = accent;
+    if (persist) {
+      try { localStorage.setItem(ACCENT_KEY, accent); }
+      catch (error) { console.error("Unable to save accent preference.", error); showToast("Accent preference could not be saved.", true); }
+    }
+  }
+
   function setPage(page) {
     activePage = page;
     els.dashboardPage.hidden = page !== "dashboard";
@@ -805,6 +814,7 @@
     els.search.addEventListener("input", renderTaskWorkspace);
     $("#theme-toggle").addEventListener("click", () => setTheme(document.body.dataset.theme === "dark" ? "light" : "dark"));
     $("#settings-theme").addEventListener("change", event => setTheme(event.target.value));
+    $("#settings-accent").addEventListener("change", event => setAccent(event.target.value));
     $("#settings-view").addEventListener("change", event => {
       preferredView = event.target.value;
       try { localStorage.setItem(VIEW_KEY, preferredView); }
@@ -927,6 +937,9 @@
   function initialize() {
     const savedTheme = localStorageValue(THEME_KEY);
     setTheme(savedTheme === "dark" ? "dark" : "light", false);
+    const savedAccent = localStorageValue(ACCENT_KEY) || "violet";
+    setAccent(["violet", "blue", "teal", "rose"].includes(savedAccent) ? savedAccent : "violet", false);
+    $("#settings-accent").value = document.body.dataset.accent;
     if (localStorageValue("taskflow.sidebar-collapsed") === "true") {
       document.body.classList.add("sidebar-collapsed");
       $("#collapse-sidebar").setAttribute("aria-label", "Expand sidebar");
